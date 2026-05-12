@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="tick">
+<rect x="0.5" y="0.5" width="23" height="23" rx="7.5" stroke="var(--stroke-0, #C16B62)"/>
+<path id="Vector" d="M6 13.4545L9 16L18 8" stroke="var(--stroke-0, black)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

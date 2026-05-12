@@ -1,0 +1,476 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Custom Fonts ── */
+@font-face {
+  font-family: 'Ogg';
+  src: url('/fonts/Ogg Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hermitage';
+  src: url('/fonts/Hermitage Oblique.otf') format('opentype');
+  font-weight: 400;
+  font-style: oblique;
+  font-display: swap;
+}
+
+/* ── Design Tokens ── */
+:root {
+  --font-ogg: 'Ogg';
+  --font-hermitage: 'Hermitage';
+
+  --color-rose: #c16b62;
+  --color-rose-dark: #a05048;
+  --color-footer-dark: #380a06;
+  --color-blush: #fff0ee;
+  --color-near-white: #fffcfb;
+  --color-disclaimer: #ffe9e7;
+  --color-near-black: #1a1a1a;
+  --color-warm-gray: #6b5a54;
+  --color-warm-placeholder: #a89690;
+
+  /* Vertical rhythm scale */
+  --space-section-y: clamp(80px, 12vw, 160px);
+  --space-section-x: clamp(24px, 6vw, 80px);
+
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: #fffcfb;
+  color: #1a1a1a;
+  font-weight: 400;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #fff0ee;
+  color: #1a1a1a;
+}
+
+/* Hide the custom rose scrollbar — let the browser's native one handle it. */
+::-webkit-scrollbar { width: 0; height: 0; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; }
+* { scrollbar-width: none; }
+html { -ms-overflow-style: none; }
+
+:focus-visible {
+  outline: 2px solid #c16b62;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* ── Marquee / Ticker ── */
+.marquee-container { overflow: hidden; white-space: nowrap; }
+.marquee-track {
+  display: inline-flex;
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── Circular text rotation ── */
+.circular-spin {
+  animation: circular-spin 22s linear infinite;
+  transform-origin: center;
+}
+.circular-spin-slow {
+  animation: circular-spin 48s linear infinite;
+  transform-origin: center;
+}
+@keyframes circular-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Reveal: subtle fade + rise (default for blocks) ── */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 1s var(--ease-smooth),
+    transform 1s var(--ease-smooth);
+  will-change: opacity, transform;
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Reveal: line clip (text rises from below clipped parent) ── */
+/* Padding+negative margin gives descenders (g, p, y, j) room without
+   pushing other elements. */
+.reveal-line-wrap {
+  overflow: hidden;
+  display: block;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+.reveal-line-wrap > .reveal-line {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1.2s var(--ease-smooth);
+  will-change: transform;
+}
+.reveal-line-wrap.is-visible > .reveal-line {
+  transform: translateY(0);
+}
+
+/* Stagger for sequential lines */
+.reveal-line-wrap[data-delay="0"] > .reveal-line   { transition-delay: 0ms;   }
+.reveal-line-wrap[data-delay="1"] > .reveal-line   { transition-delay: 90ms;  }
+.reveal-line-wrap[data-delay="2"] > .reveal-line   { transition-delay: 180ms; }
+.reveal-line-wrap[data-delay="3"] > .reveal-line   { transition-delay: 270ms; }
+.reveal-line-wrap[data-delay="4"] > .reveal-line   { transition-delay: 360ms; }
+
+/* ── Reveal: horizontal slide ── */
+.reveal-x-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition:
+    opacity 1.2s var(--ease-smooth),
+    transform 1.2s var(--ease-smooth);
+  will-change: opacity, transform;
+}
+.reveal-x-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-x-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition:
+    opacity 1.2s var(--ease-smooth),
+    transform 1.2s var(--ease-smooth);
+  will-change: opacity, transform;
+}
+.reveal-x-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── Reveal: image clip-path mask (Hoboken Yogi style) ── */
+.reveal-image {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.4s var(--ease-smooth);
+  will-change: clip-path;
+}
+.reveal-image.is-visible {
+  clip-path: inset(0);
+}
+.reveal-image-up {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.4s var(--ease-smooth);
+}
+.reveal-image-up.is-visible {
+  clip-path: inset(0);
+}
+
+/* Top → bottom (curtain drops): bottom edge clipped initially */
+.reveal-image-down {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.5s var(--ease-smooth);
+  will-change: clip-path;
+}
+.reveal-image-down.is-visible {
+  clip-path: inset(0);
+}
+
+/* Right → left reveal: left side clipped initially */
+.reveal-image-right {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 1.4s var(--ease-smooth);
+  will-change: clip-path;
+}
+.reveal-image-right.is-visible {
+  clip-path: inset(0);
+}
+
+/* Wordmark container uses inline-size container queries so font-size scales
+   to the container's actual rendered width. */
+.wordmark {
+  container-type: inline-size;
+}
+
+/* Footer wordmark — character-by-character ascending reveal.
+   Each character clips itself via its own overflow + a small wrapper so the
+   parent never needs `overflow: hidden` (which would crop descenders). */
+.wordmark-char {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.16em; /* room for descenders (g, y, Q tail) */
+  margin-bottom: -0.16em; /* visually neutralize so layout isn't pushed */
+  line-height: 1;
+}
+.wordmark-char > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 1s var(--ease-smooth);
+  will-change: transform;
+}
+.wordmark.is-visible .wordmark-char > span {
+  transform: translateY(0);
+}
+
+/* Footer text link — stays white, animated underline (mirrors nav-link).
+   inline-flex so it composes with `flex gap-3` children (icon + label). */
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  transition: color 0.3s var(--ease-smooth);
+}
+.footer-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background-color: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-smooth);
+}
+.footer-link:hover {
+  color: #ffffff !important;
+}
+.footer-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Footer contact link — same colour behaviour, no underline.
+   Used for email + phone where the icon is the visual anchor. */
+.footer-contact {
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  transition: opacity 0.3s var(--ease-smooth);
+}
+.footer-contact:hover {
+  color: #ffffff !important;
+  opacity: 0.78;
+}
+
+/* ── Premium button: arrow slides on hover ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 36px;
+  background-color: #c16b62;
+  color: #ffffff;
+  font-family: var(--font-dm-sans), DM Sans, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  border: 1px solid #c16b62;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.5s var(--ease-smooth),
+    border-color 0.5s var(--ease-smooth),
+    color 0.5s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary:hover {
+  background-color: #a05048;
+  border-color: #a05048;
+}
+.btn-primary .btn-arrow {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-smooth);
+}
+.btn-primary:hover .btn-arrow {
+  transform: translateX(6px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 36px;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-dm-sans), DM Sans, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.5s var(--ease-smooth),
+    border-color 0.5s var(--ease-smooth);
+}
+.btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.btn-ghost .btn-arrow {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-smooth);
+}
+.btn-ghost:hover .btn-arrow {
+  transform: translateX(6px);
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-dm-sans), DM Sans, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c16b62;
+  position: relative;
+  padding-bottom: 4px;
+  cursor: pointer;
+}
+.btn-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #c16b62;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-smooth);
+}
+.btn-link:hover::after {
+  transform: scaleX(1);
+}
+.btn-link .btn-arrow {
+  transition: transform 0.5s var(--ease-smooth);
+}
+.btn-link:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+/* ── Container ── */
+.container-site {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-left: var(--space-section-x);
+  padding-right: var(--space-section-x);
+}
+
+/* ── Pull quote ── */
+.pull-quote {
+  font-family: 'Hermitage', Georgia, serif;
+  font-style: oblique;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.4;
+  color: #c16b62;
+  max-width: 36ch;
+  margin: 0 auto;
+  text-align: center;
+}
+.pull-quote::before,
+.pull-quote::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background-color: #c16b62;
+  margin: 24px auto;
+}
+
+/* ── Mobile-friendly text reveal ── */
+@media (max-width: 768px) {
+  .reveal-line-wrap > .reveal-line { transition-duration: 0.9s; }
+  .reveal-on-scroll { transform: translateY(20px); transition-duration: 0.7s; }
+  .reveal-x-left,
+  .reveal-x-right { transform: translateY(20px) translateX(0); transition-duration: 0.7s; }
+  .reveal-x-left.is-visible,
+  .reveal-x-right.is-visible { transform: translateY(0); }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll,
+  .reveal-line-wrap > .reveal-line,
+  .reveal-x-left,
+  .reveal-x-right,
+  .reveal-image,
+  .reveal-image-up {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: inset(0) !important;
+    transition: none !important;
+  }
+  .marquee-track,
+  .circular-spin {
+    animation: none !important;
+  }
+}
+
+/* ── Nav link hover ── */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  transition: color 0.4s var(--ease-smooth);
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: #c16b62;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-smooth);
+}
+.nav-link:hover {
+  color: #c16b62 !important;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ── Page transition curtain ── */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: #380a06;
+  transform-origin: top;
+  pointer-events: none;
+}
+.page-curtain.entering {
+  animation: curtain-in 0.9s var(--ease-smooth) forwards;
+}
+@keyframes curtain-in {
+  0%   { transform: scaleY(1); transform-origin: top; }
+  100% { transform: scaleY(0); transform-origin: top; }
+}
